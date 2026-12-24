@@ -1,24 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 232" width="1000" height="232" role="img" aria-labelledby="title desc">
-  <title id="title">Read the same line three ways</title>
-  <desc id="desc">The contrast ratio changes from 10.8 to 4.7 when the sentence is selected. Using bright foreground for the letters brings the ratio to 5.9.</desc>
-  <rect width="1000" height="232" fill="#1e282b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 302" width="1000" height="302" role="img" aria-labelledby="title desc">
+  <title id="title">Read the same line four ways</title>
+  <desc id="desc">Ivory on ink has 10.8:1 contrast. Ivory on green has 4.7:1, bright ivory on green has 5.9:1 and apricot on deep pine has 5.0:1.</desc>
+  <rect width="1000" height="302" fill="#1e282b"/>
   <g fill="#486356">
     <rect x="315" y="87" width="432" height="57" rx="4"/>
     <rect x="315" y="157" width="432" height="57" rx="4"/>
   </g>
+  <rect x="315" y="227" width="432" height="57" rx="4" fill="#334c40"/>
   <g font-family="Georgia, 'Times New Roman', serif" font-size="39" fill="#e2dac1">
     <text x="330" y="58">First light hits the tower.</text>
     <text x="330" y="128">First light hits the tower.</text>
     <text x="330" y="198" fill="#fff1d8">First light hits the tower.</text>
+    <text x="330" y="268" fill="#ffab73">First light hits the tower.</text>
   </g>
   <g font-family="'Liberation Sans', sans-serif" font-size="30" fill="#c3cbb9">
     <text x="34" y="55">Ordinary text</text>
-    <text x="34" y="125">Selected</text>
+    <text x="34" y="125">Ivory on green</text>
     <text x="34" y="195">Selected in Ghostty</text>
+    <text x="34" y="265">Selected in btop</text>
   </g>
   <g font-family="'Liberation Mono', monospace" font-size="33" fill="#e2dac1" text-anchor="end">
     <text x="959" y="56">10.8:1</text>
     <text x="959" y="126">4.7:1</text>
     <text x="959" y="196">5.9:1</text>
+    <text x="959" y="266">5.0:1</text>
   </g>
 </svg>

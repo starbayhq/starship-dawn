@@ -124,7 +124,8 @@ Each line pairs a setting with its value.
 ```toml
 mode = "dark"
 accent = "#ffab73"
-selection = "#486356"
+selection = "#334c40"
+selection_background = "#486356"
 muted = "#8ea399"
 ```
 
@@ -211,11 +212,16 @@ find on a crowded screen. [Find all five shades in your apps →](GUIDE.md#five-
 Ivory on ink measures **10.8:1**. Slide a green highlight behind the
 same letters and the ratio falls to **4.7:1**.
 
-![“First light hits the tower” in ivory on ink at 10.8:1, ivory on pine at 4.7:1 and bright ivory on pine at 5.9:1.](assets/guide/contrast.svg)
+![“First light hits the tower” in ivory on ink at 10.8:1, ivory on green at 4.7:1, bright ivory on green at 5.9:1 and apricot on deep pine at 5.0:1.](assets/guide/contrast.svg)
 
-In the last line, Ghostty keeps the green and brightens the letters to
-`#FFF1D8`. That brings the contrast back up to **5.9:1**. When you try a
-new palette, select a sentence and read it again.
+In the third line, Ghostty keeps the green and brightens the letters to
+`#FFF1D8`. That brings the contrast back up to **5.9:1**.
+
+The last line is a selected row in btop, which writes in apricot. On the
+same green it would have only **3.5:1**, so Dawn has a second, deeper green.
+`selection_background` is behind the text you select in a terminal, and
+`selection` is behind that row. When you try a new palette, select a
+sentence and read it again.
 
 ### The sixteen terminal colors
 

@@ -32,7 +32,8 @@ as a name on the left and a value in quotes on the right.
 ```toml
 mode = "dark"
 accent = "#ffab73"
-selection = "#486356"
+selection = "#334c40"
+selection_background = "#486356"
 muted = "#8ea399"
 ```
 
@@ -43,7 +44,9 @@ you’ll still need to choose a light background and dark text yourself.
 When you apply Dawn, Omarchy fills in a **template** for each supported
 app. Each template says where to put those colors. The launcher uses
 `accent` for the highlighted item’s text. VS Code uses it to fill a primary
-button. That’s how one line in the file can change both.
+button. That’s how one line in the file can change both. The two greens
+let us [keep a selection legible](#can-you-still-read-the-selection)
+whether the letters are apricot or ivory.
 
 ### How to read a color
 
@@ -113,14 +116,17 @@ change the emphasis without adding another color.
 
 **Contrast** measures the difference in brightness between two colors.
 A ratio of 1:1 means they’re equally bright. Ivory on ink measures
-**10.8:1**. Put pine green behind those same words and the ratio drops
-to **4.7:1**. Ghostty brightens the letters on that green, bringing
-the ratio up to **5.9:1**.
+**10.8:1**. Put the green of `selection_background` behind those same
+words and the ratio drops to **4.7:1**. Ghostty brightens the letters
+on that green, bringing the ratio up to **5.9:1**.
 
-![The same words, “First light hits the tower,” in ivory on ink at 10.8:1, ivory on green at 4.7:1 and bright ivory on green at 5.9:1.](assets/guide/contrast.svg)
+![The same line in ivory on ink at 10.8:1, ivory on green at 4.7:1, bright ivory on green at 5.9:1 and apricot on deep pine at 5.0:1.](assets/guide/contrast.svg)
 
-That’s why it’s worth selecting a sentence when you test a theme.
-The words need to be readable both ways.
+In btop, try moving through the list of processes. The selected row uses
+the apricot `accent` for its letters. On Ghostty’s green those letters
+would have only **3.5:1** contrast. The deeper pine of `selection`
+brings them up to **5.0:1**. When you change an accent, check what
+sits behind it in the apps you use.
 
 ### The sixteen terminal colors
 
@@ -218,10 +224,11 @@ The preview sketches a plain accent border. On the desktop, Hyprland
 reads the separate gradient you saw above.
 
 The [Omarchy preview](https://github.com/omacom/omarchy/blob/v4.6.1/bin/omarchy-agent-look-theme)
-checks for **7:1** on ordinary text, **4.5:1** on selected text using
-`foreground`, and **3:1** for the accent against the main background.
-Sea green on ink measures **7.3:1**. If the preview flags a pair, read
-the two names it prints and adjust one color at a time.
+checks for **7:1** on ordinary text, **4.5:1** for `foreground` on
+`selection`, and **3:1** for the accent against the main background.
+Sea green on ink measures **7.3:1**. On btop’s selected row it measures
+**4.5:1**. The preview doesn’t check that second pair. If it flags a
+pair, read the two names it prints and adjust one color at a time.
 
 **4. Try it on your desktop, if you like.** Save the name of your current
 theme before switching to the copy. Then open the launcher and move the

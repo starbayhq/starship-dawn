@@ -1,7 +1,10 @@
 mode = "dark"
 
 accent = "#ffab73"
-selection = "#486356"
+# btop puts the accent on the selected row. Keep a deeper pine behind it.
+selection = "#334c40"
+# Terminals use bright ivory on this lighter green for selected text.
+selection_background = "#486356"
 muted = "#8ea399"
 
 background = "#1e282b"

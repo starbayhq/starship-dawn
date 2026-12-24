@@ -32,7 +32,7 @@
     <text x="699" y="44" fill="#e7a0af">active border</text>
     <text x="699" y="87" fill="#8ea399">muted</text>
     <text x="699" y="142">foreground</text>
-    <text x="699" y="198" fill="#c0df9e">selection</text>
+    <text x="699" y="198" fill="#c0df9e" font-size="24">selection_background</text>
     <text x="699" y="247">background</text>
     <text x="699" y="313" fill="#ffab73">accent</text>
   </g>
