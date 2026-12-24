@@ -9,6 +9,14 @@ The picker preview is a drawing made from Dawn’s cover art and colors.
 The illustrations use vector shapes and system font names. They contain
 no stock photographs, embedded font files or third-party logos.
 
+The rocket in the [header](branding/cover.svg), the picker preview and
+some of the guide’s illustrations is a drawing of SpaceX’s Starship.
+SpaceX didn’t make, supply or endorse these drawings.
+
+[`assets/logo.svg`](assets/logo.svg) and [`assets/icon.svg`](assets/icon.svg)
+are the logo of [Starbay Deck](https://deck.starbayhq.com/). The MIT License
+doesn’t cover them, or the Starbay and Deck names.
+
 ## Theme influences
 
 Dawn uses Omarchy’s color names and draws on three of its stock palettes.

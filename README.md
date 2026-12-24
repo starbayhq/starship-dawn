@@ -1,6 +1,10 @@
 <h1 align="center">
-  <img src="assets/cover.svg" width="100%" alt="Starship Dawn · A dark theme for Omarchy">
+  <img src="branding/cover.svg" width="100%" alt="Starship Dawn for Deck. A dark theme for Omarchy. Beside the words, a rocket rises in front of an apricot sun, over water between dark pines.">
 </h1>
+
+<p align="center">
+  <strong>The theme of <a href="https://deck.starbayhq.com/">Starbay Deck</a></strong>
+</p>
 
 <p align="center">
   <a href="#installation">Install</a> &nbsp; ✦ &nbsp;
@@ -15,8 +19,9 @@
   <em>How do you keep a sunrise in view when a terminal fills the screen?</em>
 </p>
 
-**Starship Dawn** is a dark theme for [Omarchy](https://omarchy.org/).
-It began with a photograph called **Flight 14 Dawn**. In the gap between
+**Starship Dawn for Deck** is a dark theme for [Omarchy](https://omarchy.org/).
+[Deck](https://deck.starbayhq.com/) installs it for you, and you can use
+it without Deck. It began with a photograph called **Flight 14 Dawn**. In the gap between
 two banks of smoke, the sky is almost the green of a pine forest. Down
 at the launch pad, the exhaust lights the clouds from inside.
 
@@ -34,11 +39,12 @@ and apricot.
 
 ## Installation
 
-Run this in your Omarchy terminal to install Starship Dawn, set up all
-six wallpapers and switch to **Flight 14 Dawn**.
+If you use Deck, you already have Dawn. Otherwise, run this in your
+Omarchy terminal to install it, set up all six wallpapers and switch to
+**Flight 14 Dawn**.
 
 ```bash
-curl -fsSL https://github.com/arpitjalan/omarchy-starship-dawn/raw/main/install | bash
+curl -fsSL https://github.com/starbayhq/starship-dawn/raw/main/install | bash
 ```
 
 This runs the [installer](install) from `main` as your user. It leaves
@@ -53,7 +59,7 @@ For a fresh install, use this command instead. It installs Dawn and
 prints the path to a preview image while keeping your current theme active.
 
 ```bash
-curl -fsSL https://github.com/arpitjalan/omarchy-starship-dawn/raw/main/install | bash -s -- --preview
+curl -fsSL https://github.com/starbayhq/starship-dawn/raw/main/install | bash -s -- --preview
 ```
 
 To switch later, choose **Starship Dawn** in the theme picker or run
@@ -80,10 +86,12 @@ command to add the wallpapers without reinstalling.
 <details>
 <summary>Updating Dawn or switching back</summary>
 
-Run `git -C ~/.config/omarchy/themes/starship-dawn pull --ff-only` to
-update your checkout. If Dawn is active, run `omarchy theme refresh` to
-reload the colors and keep your wallpaper. Pick any other theme to
-switch back. Omarchy’s original Starship remains available with
+Run `omarchy theme update` to update Dawn and every other theme you
+installed from Git. If Dawn is active, run `omarchy theme refresh` to
+reload the colors and keep your wallpaper. A copy that Deck installed
+isn’t a Git checkout, so this command leaves it alone.
+
+Pick any other theme to switch back. Omarchy’s original Starship remains available with
 `omarchy theme set Starship`.
 
 </details>
@@ -289,6 +297,17 @@ administrator privileges. The images stay out of Git.
 Tested with Omarchy 4.6.1 and `omarchy-themes-backgrounds` 2026.12.01.
 [See the six source files and credits →](NOTICE.md#six-wallpapers-from-omarchy)
 
+## Part of Starbay
+
+Starship Dawn is part of [**Deck**](https://deck.starbayhq.com/), a personal
+Linux workstation built on Omarchy. Deck installs it and selects it for you.
+
+[Starbay](https://www.starbayhq.com/) is a home for independent, open-source
+projects for personal computing, developer productivity and AI. Its other
+projects are [**Outpost**](https://outpost.starbayhq.com/), your always-on
+server, [**Pilot**](https://pilot.starbayhq.com/), your AI agent, and
+[**Logbook**](https://logbook.starbayhq.com/), your notebook.
+
 ## Credits and license
 
 Starship Dawn by [Arpit Jalan](https://github.com/arpitjalan).
@@ -298,10 +317,11 @@ sainnhe for [Everforest](https://github.com/sainnhe/everforest) and
 Tommaso Laurenzi for [Kanagawa](https://github.com/rebelot/kanagawa.nvim).
 
 The theme, guide and original illustrations are available under the
-[MIT License](LICENSE). The six stock wallpapers have separate rights.
+[MIT License](LICENSE). It doesn’t cover the Starbay and Deck names and
+logos. The six stock wallpapers have separate rights.
 See [credits and source notes](NOTICE.md) for the SpaceX photographs,
 the forest recolor and the print after Katsushika Hokusai.
 
-This is an independent community theme with no affiliation with SpaceX or Omarchy.
+Starship Dawn, Deck and Starbay have no affiliation with SpaceX or Omarchy.
 
 [Back to installation ↑](#installation) · [Build your own palette →](GUIDE.md#a-page-for-your-own-theme)

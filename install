@@ -30,7 +30,7 @@
   mkdir -p -- "$themes"
   stage=$(mktemp -d "$themes/.starship-dawn.XXXXXXXX")
   trap 'rm -rf -- "$stage"' EXIT
-  git clone --quiet --branch main https://github.com/arpitjalan/omarchy-starship-dawn.git "$stage"
+  git clone --quiet --branch main https://github.com/starbayhq/starship-dawn.git "$stage"
   "$stage/setup-wallpapers" >/dev/null
   mv --no-target-directory --update=none-fail -- "$stage" "$dawn"
   trap - EXIT
