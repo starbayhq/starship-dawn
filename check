@@ -39,9 +39,11 @@ for file in "${files[@]}"; do
 done
 [[ $(magick identify -ping -format '%m %wx%h' "$theme/preview.png") == 'PNG 1920x1080' ]]
 for print in "${prints[@]}"; do
-  [[ $(magick identify -ping -format '%m %wx%h' "$theme/backgrounds/$print") == 'WEBP 3840x2160' ]]
+  [[ $(magick identify -ping -format '%m %wx%h' "$theme/backgrounds/$print") == 'WEBP 7680x4320' ]]
+  # VP8L is the lossless WebP bitstream in the stripped desktop files.
+  [[ $(head -c 16 "$theme/backgrounds/$print" | tail -c 4) == VP8L ]]
 done
-echo 'The local install matches the reproducible archive and all three 4K wallpapers.'
+echo 'The local install matches the reproducible archive and all three lossless 8K wallpapers.'
 
 picker=$(omarchy-theme-switcher --print-rows | awk -F '\t' '$1 ~ /\/starship-dawn.png$/ && $2 {print $1}')
 [[ $picker -ef $theme/preview.png && $(<"$current/theme.name") == everforest ]]

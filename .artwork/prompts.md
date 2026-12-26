@@ -1,9 +1,9 @@
 # Wallpaper prompts
 
-The three [wallpapers](../README.md#wallpapers) were made with OpenAI’s
-built-in image generation tool. These are the text inputs. Generating them
-again will produce different pictures. The [artwork notes](README.md)
-give the actual output dimensions and export settings.
+These prompts produced the original 1672 × 941 reference images with
+OpenAI’s image generation tool. The dimensions in the prompts describe
+the request. To reproduce the current 8K wallpapers, [render the vector
+artwork](README.md#vector-artwork).
 
 ## First Light
 

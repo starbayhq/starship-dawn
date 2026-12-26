@@ -13,10 +13,32 @@ the atmosphere. Each full landscape leaves room for a window on the left.
 | [Cloudbreak](../backgrounds/02-cloudbreak.webp) | [02](../assets/prints/02-cloudbreak.webp) | A sweep of exhaust above the clouds |
 | [First Orbit](../backgrounds/03-first-orbit.webp) | [03](../assets/prints/03-first-orbit.webp) | City lights still on below the sunrise |
 
-The [prompts](prompts.md) asked for a widescreen print. The image generator
-returned 1672 × 941 PNGs. We upscaled them with a Lanczos filter and
-exported 3840 × 2160 WebPs at quality 95. The WebPs are the source files
-for the desktop. Only the gallery crops carry type.
+### Vector artwork
+
+The first [illustrations](prompts.md) were 1672 × 941 PNGs. We used them
+as references for three layered SVGs. We traced contours and drew new
+details, from the rocket’s steel panels to the streets along the coast.
+The earlier 4K editions were enlargements of the PNGs. The 8K prints
+render directly from vector paths and gradients.
+
+[First Light](wallpapers/01-first-light.svg) ·
+[Cloudbreak](wallpapers/02-cloudbreak.svg) ·
+[First Orbit](wallpapers/03-first-orbit.svg)
+
+From the repository root, run the following commands with librsvg and
+ImageMagick with WebP support. The picker also needs the font listed below.
+
+```sh
+.artwork/render
+./sample --render
+```
+
+[The exporter](render) renders each SVG at 7680 × 4320 and compares the
+decoded lossless WebP with the render pixel by pixel. It adds the numbered
+[labels](labels/) only to the 600 × 718 gallery crops. The desktops have
+no lettering.
+
+### Cover
 
 The [cover](../branding/cover.svg) keeps Dawn’s original scene. Its
 lettering uses Fraunces at weight 560, with *Dawn* in italic. The small
