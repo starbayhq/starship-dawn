@@ -59,6 +59,19 @@ lettering uses Fraunces at weight 560, with *Dawn* in italic. The small
 line uses Instrument Sans at 600. All three lines are paths so the reader
 can see them without installing fonts.
 
+## Starship family
+
+[Dawn](https://github.com/starbayhq/starship-dawn) and
+[Afterglow](https://github.com/starbayhq/starship-afterglow) use Fraunces
+for titles, Instrument Sans for labels and JetBrains Mono Nerd Font for
+the terminal. Both use the same 14 × 14 sunrise, with each theme’s own
+background. Dawn frames its scenes at 16∶9 and Afterglow at 16∶10.
+
+Run [`python3 .artwork/check-artwork.py`](check-artwork.py) from the repo
+root to check the terminal against the picker, the SVG references,
+the numbered covers, the lossless 8K stills and the two five-second clips.
+This needs Python 3.11 or newer, ImageMagick and FFmpeg’s ffprobe.
+
 ## The terminal and editor
 
 Run these commands from the repository root on Omarchy with Python 3.11
@@ -92,7 +105,7 @@ mkdir -p dist
 ```
 
 Run [the checks](../check) as a regular user on Omarchy with `ffprobe`
-and `jq` available. They use a disposable home to check text contrast,
+available. They use a disposable home to check text contrast,
 the picker, a headless theme switch, the archive and the protection
 of existing files and links.
 The optional checks use locally installed stills and intros when present.

@@ -19,7 +19,7 @@ theme="$XDG_CONFIG_HOME/omarchy/themes/starship-dawn"
 mkdir -p "$current" "$XDG_RUNTIME_DIR"
 echo everforest > "$current/theme.name"
 python3 -B .artwork/editor.py --check
-./sample | grep -F 'Starship Dawn' >/dev/null
+python3 -B .artwork/check-artwork.py
 
 # Check the exact public payload, even if this checkout has extra local media.
 prints=(01-first-light.webp 02-cloudbreak.webp 03-first-orbit.webp)
@@ -40,17 +40,6 @@ for file in "${files[@]}"; do
   cmp "$file" "$theme/$file"
 done
 [[ $(magick identify -ping -format '%m %wx%h' "$theme/preview.png") == 'PNG 1920x1080' ]]
-for print in "${prints[@]}"; do
-  [[ $(magick identify -ping -format '%m %wx%h' "$theme/backgrounds/$print") == 'WEBP 7680x4320' ]]
-  # VP8L is the lossless WebP bitstream in the stripped desktop files.
-  [[ $(head -c 16 "$theme/backgrounds/$print" | tail -c 4) == VP8L ]]
-done
-for clip in "${intros[@]}"; do
-  ffprobe -v error -show_streams -of json "$theme/backgrounds/intros/$clip" | jq -e '
-    .streams | length == 1 and (.[0] | .codec_name == "h264" and
-      .width == 3840 and .height == 2160 and .avg_frame_rate == "30/1" and
-      .nb_frames == "150" and (.duration | tonumber) == 5)' >/dev/null
-done
 echo 'Install and archive match, with three lossless 8K wallpapers and two silent 4K intros.'
 
 picker=$(omarchy-theme-switcher --print-rows | awk -F '\t' '$1 ~ /\/starship-dawn.png$/ && $2 {print $1}')

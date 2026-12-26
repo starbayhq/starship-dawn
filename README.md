@@ -116,7 +116,7 @@ the six views below.
 
 Follow the flight from the lake, above the clouds and into orbit.
 Open any picture for the **8K lossless WebP** (7680 × 4320).
-Each scene is rendered directly from its [editable SVG](.artwork/README.md#vector-artwork).
+Each 16∶9 scene is rendered directly from its [editable SVG](.artwork/README.md#vector-artwork).
 
 <p align="center">
   <a href="backgrounds/01-first-light.webp"><img src="assets/prints/01-first-light.webp" width="32%" alt="01 · First Light. A rocket rises over a mountain lake."></a>
