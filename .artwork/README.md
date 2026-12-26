@@ -38,6 +38,20 @@ decoded lossless WebP with the render pixel by pixel. It adds the numbered
 [labels](labels/) only to the 600 × 718 gallery crops. The desktops have
 no lettering.
 
+### Rebuild the intros
+
+Run [`.artwork/render-intros`](render-intros) from the repository root.
+It needs a C++20 compiler, pkg-config, librsvg, Cairo and FFmpeg with
+libx264. These are build tools only.
+
+The [renderer](animation/intro.cpp) draws 150 frames per clip at 3840 × 2160.
+[First Light](animation/first-light.h) moves the rocket behind a bank of
+clouds and scatters the reflected light across the lake.
+[Cloudbreak](animation/cloudbreak.h) reveals the trail along the flight path.
+Both hold the finished drawing for the last half-second. Omarchy plays
+each silent MP4 once over its matching wallpaper. The renderer never
+writes to the 8K WebPs.
+
 ### Cover
 
 The [cover](../branding/cover.svg) keeps Dawn’s original scene. Its
@@ -77,14 +91,16 @@ mkdir -p dist
 ./install --archive > dist/starship-dawn.tar.gz
 ```
 
-Run [the checks](../check) as a regular user on Omarchy. They use a
-disposable home to check text contrast, the picker, a headless theme
-switch, the archive and the protection of existing files and links.
+Run [the checks](../check) as a regular user on Omarchy with `ffprobe`
+and `jq` available. They use a disposable home to check text contrast,
+the picker, a headless theme switch, the archive and the protection
+of existing files and links.
 The optional checks use locally installed stills and intros when present.
 They were tested with `omarchy-themes-backgrounds` 2026.12.21 and
 `omarchy-themes-intros` 2026.12.03.
 
 The archive contains [the same files](../install) as a plain local
 install under `starship-dawn/`. It contains the palette, editor theme,
-picker image, three WebPs, license and notices. The archive is reproducible
-from identical files, even after adding the optional Omarchy media.
+picker image, three WebPs, two MP4 intros, license and notices. The archive
+is reproducible from identical files, even after adding the optional
+Omarchy media.

@@ -18,7 +18,8 @@
   if [[ -n $script ]]; then
     CDPATH= cd -P -- "$(dirname -- "$script")"
     files=(colors.toml vscode-theme.json preview.png LICENSE NOTICE.md
-           backgrounds/{01-first-light,02-cloudbreak,03-first-orbit}.webp)
+           backgrounds/{01-first-light,02-cloudbreak,03-first-orbit}.webp
+           backgrounds/intros/{01-first-light,02-cloudbreak}.mp4)
     for file in "${files[@]}"; do
       if [[ ! -f $file || ! -s $file || $(realpath -e -- "$file") != "$PWD/$file" ]]; then
         echo "Missing, empty or linked file: $file" >&2

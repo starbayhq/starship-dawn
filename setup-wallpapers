@@ -72,5 +72,5 @@ for pair in "${wallpapers[@]}"; do
 done
 echo "Three stock wallpapers are ready in $PWD/backgrounds."
 if [[ ${#directories[@]} == 2 ]]; then
-  echo "Two matching intros are ready in $PWD/backgrounds/intros."
+  echo "Two stock intros are ready in $PWD/backgrounds/intros."
 fi

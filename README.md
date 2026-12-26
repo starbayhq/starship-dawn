@@ -39,8 +39,8 @@ git clone https://github.com/starbayhq/starship-dawn.git &&
   ./install
 ```
 
-This adds Dawn and its three illustrated wallpapers to your picker. Your
-current theme stays active. The [installer](install) leaves an existing
+This adds Dawn’s three 8K wallpapers and two [optional intros](#wallpapers).
+Your current theme stays active. The [installer](install) leaves an existing
 folder or link at `~/.config/omarchy/themes/starship-dawn` alone.
 
 Press **Super+Ctrl+T** and choose **Starship Dawn** when you’re ready,
@@ -53,19 +53,19 @@ to preview the sunrise as a Bash greeting. Add `--apply` to turn it on
 or `--undo --apply` to turn it off.
 
 <details>
-<summary>Install all six wallpapers or include the intros</summary>
+<summary>Add the three Omarchy wallpapers and their optional intros</summary>
 
 | From the checkout | Wallpapers | Local packages needed |
 | --- | --- | --- |
-| `./install` | Three Dawn illustrations | None |
-| `./install --stock` | All six stills | `omarchy-themes-backgrounds` |
-| `./install --intros` | All six plus two intros | `omarchy-themes-backgrounds` and `omarchy-themes-intros` |
+| `./install` | Three Dawn stills and two intros | None |
+| `./install --stock` | Six stills and two Dawn intros | `omarchy-themes-backgrounds` |
+| `./install --intros` | Six stills and four intros | `omarchy-themes-backgrounds` and `omarchy-themes-intros` |
 
-All three work offline. To switch off intros across Omarchy, use
-`omarchy theme bg intro disable`. Use `enable` to turn them back on.
+All three commands work offline. The two extra intros come from
+the Everforest and Kanagawa themes in Omarchy.
 
-If you already installed this edition, add the three local wallpapers
-from your checkout. Include `--intros` before the path for the clips.
+To add the stock wallpapers to an existing installation, run the helper
+from your checkout. Include `--intros` before the path for the stock clips.
 
 ```sh
 ./setup-wallpapers "$HOME/.config/omarchy/themes/starship-dawn"
@@ -123,6 +123,15 @@ Each scene is rendered directly from its [editable SVG](.artwork/README.md#vecto
   <a href="backgrounds/02-cloudbreak.webp"><img src="assets/prints/02-cloudbreak.webp" width="32%" alt="02 · Cloudbreak. A bright trail crosses a sea of clouds."></a>
   <a href="backgrounds/03-first-orbit.webp"><img src="assets/prints/03-first-orbit.webp" width="32%" alt="03 · First Orbit. The sun peeks over Earth’s curve above a lit coastline."></a>
 </p>
+
+Watch [First Light](backgrounds/intros/01-first-light.mp4) rise over the
+lake or follow [Cloudbreak](backgrounds/intros/02-cloudbreak.mp4)
+across the sky. Each silent 4K intro plays once for five seconds, then
+Omarchy shows the original 8K WebP. **First Orbit** stays still.
+
+To skip intros across Omarchy, run `omarchy theme bg intro disable`.
+Turn them back on with `omarchy theme bg intro enable`. Playback also
+respects the desktop animation setting.
 
 The three optional stills come from the themes that inspired Dawn.
 **Flight 14 Dawn** is the photograph that started the palette.

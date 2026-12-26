@@ -5,14 +5,16 @@
 Arpit Jalan publishes Dawn’s code, palette, guide and theme artwork under
 the [MIT License](LICENSE). This includes the project’s rights in the
 [vector artwork](.artwork/wallpapers/), the three WebPs bundled in
-[backgrounds/](backgrounds/), their gallery images and the
+[backgrounds/](backgrounds/), their [two intros](backgrounds/intros/),
+their gallery images and the
 [picker illustration](preview.png).
 
 **First Light**, **Cloudbreak** and **First Orbit** began as images
 generated for Dawn with OpenAI’s image generation tool from [text
 prompts](.artwork/prompts.md). The [8K editions](.artwork/README.md#vector-artwork)
 combine contours traced from those images with new vector drawings and
-engraved details. No stock images were used as inputs.
+engraved details. The [intro animations](.artwork/README.md#rebuild-the-intros)
+use the same vector drawings. No stock images were used as inputs.
 The picker pairs First Light with the output of [the terminal sample](sample).
 The [cover](branding/cover.svg) uses Fraunces and Instrument Sans outlines.
 The terminal illustration uses JetBrains Mono Nerd Font. No fonts are bundled.

@@ -23,7 +23,9 @@ python3 -B .artwork/editor.py --check
 
 # Check the exact public payload, even if this checkout has extra local media.
 prints=(01-first-light.webp 02-cloudbreak.webp 03-first-orbit.webp)
-files=(LICENSE NOTICE.md "${prints[@]/#/backgrounds/}" colors.toml preview.png vscode-theme.json)
+intros=(01-first-light.mp4 02-cloudbreak.mp4)
+files=(LICENSE NOTICE.md "${prints[@]/#/backgrounds/}" "${intros[@]/#/backgrounds/intros/}"
+       colors.toml preview.png vscode-theme.json)
 [[ $(./install --preview) == "$PWD/preview.png" ]]
 ./install --archive > "$scratch/dawn.tar.gz"
 ./install --archive | cmp "$scratch/dawn.tar.gz" -
@@ -43,7 +45,13 @@ for print in "${prints[@]}"; do
   # VP8L is the lossless WebP bitstream in the stripped desktop files.
   [[ $(head -c 16 "$theme/backgrounds/$print" | tail -c 4) == VP8L ]]
 done
-echo 'The local install matches the reproducible archive and all three lossless 8K wallpapers.'
+for clip in "${intros[@]}"; do
+  ffprobe -v error -show_streams -of json "$theme/backgrounds/intros/$clip" | jq -e '
+    .streams | length == 1 and (.[0] | .codec_name == "h264" and
+      .width == 3840 and .height == 2160 and .avg_frame_rate == "30/1" and
+      .nb_frames == "150" and (.duration | tonumber) == 5)' >/dev/null
+done
+echo 'Install and archive match, with three lossless 8K wallpapers and two silent 4K intros.'
 
 picker=$(omarchy-theme-switcher --print-rows | awk -F '\t' '$1 ~ /\/starship-dawn.png$/ && $2 {print $1}')
 [[ $picker -ef $theme/preview.png && $(<"$current/theme.name") == everforest ]]
@@ -58,7 +66,18 @@ cmp colors.toml "$current/theme/colors.toml"
 cmp vscode-theme.json "$current/theme/vscode-theme.json"
 grep -Fxq "selection-foreground = $(omarchy-theme-color selection_foreground)" "$current/theme/ghostty.conf"
 grep -Fxq "theme[selected_fg]=\"$(omarchy-theme-color accent)\"" "$current/theme/btop.theme"
-echo 'Omarchy found the picker image, staged the colors and selected First Light.'
+for clip in "${intros[@]}"; do
+  intro=$(omarchy-theme-bg-boot-intro --resolve-only "$current/theme/backgrounds/${clip%.mp4}.webp")
+  cmp "$intro" "backgrounds/intros/$clip"
+done
+intro=$(omarchy-theme-bg-boot-intro --resolve-only "$current/theme/backgrounds/03-first-orbit.webp")
+[[ -z $intro ]]
+# With intros disabled, even the selected First Light opens on the still.
+mkdir -p "$XDG_STATE_HOME/omarchy/toggles"
+touch "$XDG_STATE_HOME/omarchy/toggles/background-intros-off"
+intro=$(omarchy-theme-bg-boot-intro --resolve-startup)
+[[ -z $intro ]]
+echo 'Omarchy found the picker image, staged the colors and respected the intro setting.'
 
 refuse() {
   if "$@" >"$scratch/refusal" 2>&1; then
@@ -76,7 +95,7 @@ refuse ./install
 [[ -L $theme && ! -e $theme && $(<"$scratch/moved/colors.toml") == personal ]]
 unlink "$theme"
 cp ./install "$unpacked/"
-touch "$unpacked/backgrounds/extra.jpg"
+touch "$unpacked/backgrounds/extra.jpg" "$unpacked/backgrounds/intros/5-tree-tops.mp4"
 "$unpacked/install" --archive | cmp "$scratch/dawn.tar.gz" -
 ln -sf "$PWD/preview.png" "$unpacked/preview.png"
 refuse "$unpacked/install" --archive
@@ -93,11 +112,11 @@ refuse ./setup-wallpapers "$unpacked"
 [[ ! -e $unpacked/backgrounds/1-flight14-dawn.webp && $(<"$unpacked/backgrounds/6-kanagawa.jpg") == personal ]]
 ./install --stock >/dev/null
 for i in 0 1 2; do cmp "$stock/${sources[i]}" "$theme/backgrounds/${names[i]}"; done
-# A fresh setup stops at six. Repeating the helper preserves the same rotation.
+# Repeating the helper preserves six stills and just the two Dawn intros.
 ./setup-wallpapers "$theme" >/dev/null
-stills=("$theme"/backgrounds/*)
+stills=("$theme"/backgrounds/*.{webp,jpg})
 [[ ${#stills[@]} == 6 ]]
-[[ ! -e $theme/backgrounds/intros ]]
+diff -r --no-dereference "$current/theme/backgrounds/intros" "$theme/backgrounds/intros"
 mv "$theme" "$scratch/stock"
 echo 'All three optional stock wallpapers match the local originals.'
 clips=(everforest/backgrounds/intros/1-tree-tops.mp4 kanagawa/backgrounds/intros/1-kanagawa.mp4)
@@ -106,6 +125,9 @@ for clip in "${clips[@]}"; do
 done
 ./install --intros >/dev/null
 diff -r --exclude=intros "$scratch/stock" "$theme"
+all_clips=("$theme"/backgrounds/intros/*)
+[[ ${#all_clips[@]} == 4 ]]
+for clip in "${intros[@]}"; do cmp "backgrounds/intros/$clip" "$theme/backgrounds/intros/$clip"; done
 for i in 0 1; do
   intro=$(omarchy-theme-bg-boot-intro --resolve-only "$theme/backgrounds/${names[i+1]}")
   cmp "$stock/${clips[i]}" "$intro"

@@ -1,7 +1,11 @@
-# Only the three Dawn prints belong in Git. Stock media stays local.
+# Only Dawn's three prints and two original intros belong in Git.
 /backgrounds/*
 !/backgrounds/01-first-light.webp
 !/backgrounds/02-cloudbreak.webp
 !/backgrounds/03-first-orbit.webp
+!/backgrounds/intros/
+/backgrounds/intros/*
+!/backgrounds/intros/01-first-light.mp4
+!/backgrounds/intros/02-cloudbreak.mp4
 /dist/
 __pycache__/
