@@ -1,2 +1,7 @@
-# Omarchy supplies the wallpaper images on each machine.
-/backgrounds/
+# Only the three Dawn prints belong in Git. Stock media stays local.
+/backgrounds/*
+!/backgrounds/01-first-light.webp
+!/backgrounds/02-cloudbreak.webp
+!/backgrounds/03-first-orbit.webp
+/dist/
+__pycache__/

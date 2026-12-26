@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Run the release checks offline, including a theme switch in a disposable home.
+set -euo pipefail
+umask 077
+CDPATH= cd -P -- "$(dirname -- "$0")"
+mkdir -p -- "${HOME:?}/.cache"
+scratch=$(mktemp -d "${HOME:?}/.cache/dawn-check.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+trap 'echo "Dawn check failed at line $LINENO" >&2' ERR
+
+export HOME="$scratch/test user" TMPDIR="$scratch" PATH=/usr/bin
+export XDG_RUNTIME_DIR="$scratch/run" XDG_CACHE_HOME="$HOME/.cache" XDG_CONFIG_HOME="$HOME/.config"
+export XDG_STATE_HOME="$HOME/.local/state" XDG_DATA_HOME="$HOME/.local/share"
+export OMARCHY_PATH=/usr/share/omarchy OMARCHY_THEME_HEADLESS=1 MAGICK_THREAD_LIMIT=2
+unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE DBUS_SESSION_BUS_ADDRESS
+unset OMARCHY_THEME_SKIP_BACKGROUND OMARCHY_PACKAGED_THEMES_PATH
+current="$XDG_STATE_HOME/omarchy/current"
+theme="$XDG_CONFIG_HOME/omarchy/themes/starship-dawn"
+mkdir -p "$current" "$XDG_RUNTIME_DIR"
+echo everforest > "$current/theme.name"
+python3 -B .artwork/editor.py --check
+./sample | grep -F 'Starship Dawn' >/dev/null
+
+# Check the exact public payload, even if this checkout has extra local media.
+prints=(01-first-light.webp 02-cloudbreak.webp 03-first-orbit.webp)
+files=(LICENSE NOTICE.md "${prints[@]/#/backgrounds/}" colors.toml preview.png vscode-theme.json)
+[[ $(./install --preview) == "$PWD/preview.png" ]]
+./install --archive > "$scratch/dawn.tar.gz"
+./install --archive | cmp "$scratch/dawn.tar.gz" -
+tar -tzf "$scratch/dawn.tar.gz" | LC_ALL=C sort | diff -u <(printf 'starship-dawn/%s\n' "${files[@]}") -
+[[ ! -e $XDG_CONFIG_HOME ]]
+tar -xzf "$scratch/dawn.tar.gz" -C "$scratch"
+unpacked="$scratch/starship-dawn"
+./install >/dev/null
+diff -r --no-dereference "$unpacked" "$theme"
+for file in "${files[@]}"; do
+  [[ -f $theme/$file && ! -L $theme/$file && ! -x $theme/$file ]]
+  cmp "$file" "$theme/$file"
+done
+[[ $(magick identify -ping -format '%m %wx%h' "$theme/preview.png") == 'PNG 1920x1080' ]]
+for print in "${prints[@]}"; do
+  [[ $(magick identify -ping -format '%m %wx%h' "$theme/backgrounds/$print") == 'WEBP 3840x2160' ]]
+done
+echo 'The local install matches the reproducible archive and all three 4K wallpapers.'
+
+picker=$(omarchy-theme-switcher --print-rows | awk -F '\t' '$1 ~ /\/starship-dawn.png$/ && $2 {print $1}')
+[[ $picker -ef $theme/preview.png && $(<"$current/theme.name") == everforest ]]
+omarchy agent look theme "$theme" --out "$scratch/sample.png" | sed '/^screenshot: /d'
+[[ -s $scratch/sample.png ]]
+# Refuse to invoke older versions that cannot stage a theme headlessly.
+grep -q OMARCHY_THEME_HEADLESS /usr/bin/omarchy-theme-set
+echo original > "$current/icons.name"
+omarchy-theme-set starship-dawn
+[[ $current/background -ef $current/theme/backgrounds/01-first-light.webp ]]
+cmp colors.toml "$current/theme/colors.toml"
+cmp vscode-theme.json "$current/theme/vscode-theme.json"
+grep -Fxq "selection-foreground = $(omarchy-theme-color selection_foreground)" "$current/theme/ghostty.conf"
+grep -Fxq "theme[selected_fg]=\"$(omarchy-theme-color accent)\"" "$current/theme/btop.theme"
+echo 'Omarchy found the picker image, staged the colors and selected First Light.'
+
+refuse() {
+  if "$@" >"$scratch/refusal" 2>&1; then
+    echo "Unexpected success running $*" >&2
+    exit 1
+  fi
+}
+echo personal > "$theme/colors.toml"
+refuse ./install
+mv "$theme" "$scratch/personal"
+ln -s "$scratch/personal" "$theme"
+refuse ./install
+mv "$scratch/personal" "$scratch/moved"
+refuse ./install
+[[ -L $theme && ! -e $theme && $(<"$scratch/moved/colors.toml") == personal ]]
+unlink "$theme"
+cp ./install "$unpacked/"
+touch "$unpacked/backgrounds/extra.jpg"
+"$unpacked/install" --archive | cmp "$scratch/dawn.tar.gz" -
+ln -sf "$PWD/preview.png" "$unpacked/preview.png"
+refuse "$unpacked/install" --archive
+echo 'Personal edits, existing and broken links, and the archive file list are protected.'
+
+stock="$OMARCHY_PATH/themes"
+sources=(starship/backgrounds/2-flight14-dawn.webp everforest/backgrounds/1-tree-tops.webp kanagawa/backgrounds/1-kanagawa.jpg)
+names=(1-flight14-dawn.webp 5-tree-tops.webp 6-kanagawa.jpg)
+for source in "${sources[@]}"; do
+  [[ -r $stock/$source ]] || { echo 'SKIP stock wallpapers and intros (missing local stills)'; exit 0; }
+done
+echo personal > "$unpacked/backgrounds/6-kanagawa.jpg"
+refuse ./setup-wallpapers "$unpacked"
+[[ ! -e $unpacked/backgrounds/1-flight14-dawn.webp && $(<"$unpacked/backgrounds/6-kanagawa.jpg") == personal ]]
+./install --stock >/dev/null
+for i in 0 1 2; do cmp "$stock/${sources[i]}" "$theme/backgrounds/${names[i]}"; done
+# A fresh setup stops at six. Repeating the helper preserves the same rotation.
+./setup-wallpapers "$theme" >/dev/null
+stills=("$theme"/backgrounds/*)
+[[ ${#stills[@]} == 6 ]]
+[[ ! -e $theme/backgrounds/intros ]]
+mv "$theme" "$scratch/stock"
+echo 'All three optional stock wallpapers match the local originals.'
+clips=(everforest/backgrounds/intros/1-tree-tops.mp4 kanagawa/backgrounds/intros/1-kanagawa.mp4)
+for clip in "${clips[@]}"; do
+  [[ -r $stock/$clip ]] || { echo 'SKIP intros (missing local clips)'; exit 0; }
+done
+./install --intros >/dev/null
+diff -r --exclude=intros "$scratch/stock" "$theme"
+for i in 0 1; do
+  intro=$(omarchy-theme-bg-boot-intro --resolve-only "$theme/backgrounds/${names[i+1]}")
+  cmp "$stock/${clips[i]}" "$intro"
+done
+echo 'Omarchy matched the Tree Tops and Kanagawa intros.'

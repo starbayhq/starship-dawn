@@ -5,6 +5,7 @@ accent = "#ffab73"
 selection = "#334c40"
 # Terminals use bright ivory on this lighter green for selected text.
 selection_background = "#486356"
+selection_foreground = "#fff1d8"
 muted = "#8ea399"
 
 background = "#1e282b"

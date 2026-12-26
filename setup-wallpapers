@@ -1,40 +1,76 @@
 #!/usr/bin/env bash
-# Use the six stills already installed by omarchy-themes-backgrounds.
+# Add one stock wallpaper from each theme that inspired Dawn.
 set -euo pipefail
-cd -- "$(dirname -- "$0")"
 stock=/usr/share/omarchy/themes
+directories=(backgrounds)
 
 # Each entry pairs an Omarchy source with its name in Dawn's rotation.
 wallpapers=(
   "starship/backgrounds/2-flight14-dawn.webp 1-flight14-dawn.webp"
-  "starship/backgrounds/1-starbase.webp 2-starbase-liftoff.webp"
-  "starship/backgrounds/3-engine-cluster.webp 3-engine-cluster.webp"
-  "starship/backgrounds/4-morning-pad.webp 4-morning-pad.webp"
   "everforest/backgrounds/1-tree-tops.webp 5-tree-tops.webp"
   "kanagawa/backgrounds/1-kanagawa.jpg 6-kanagawa.jpg"
 )
 
-if [[ -L backgrounds ]]; then
-  echo "Refusing to write through a backgrounds symlink." >&2
-  exit 1
+if [[ ${1:-} == --intros ]]; then
+  shift
+  directories+=(backgrounds/intros)
+  wallpapers+=(
+    "everforest/backgrounds/intros/1-tree-tops.mp4 intros/5-tree-tops.mp4"
+    "kanagawa/backgrounds/intros/1-kanagawa.mp4 intros/6-kanagawa.mp4"
+  )
 fi
 
-# Check the whole set first. Never replace a different wallpaper.
+if [[ $# -gt 1 || ${1:-} == -* ]]; then
+  echo "Usage: setup-wallpapers [--intros] [theme-dir]" >&2
+  exit 2
+fi
+
+# The installer can stage a theme elsewhere. Reject links in the supplied path.
+if [[ $# == 1 ]]; then
+  theme=$1
+  if [[ ! -d $theme || $(realpath -e -- "$theme") != "$(realpath -es -- "$theme")" ||
+        ! -f $theme/colors.toml || -L $theme/colors.toml ]]; then
+    echo "Expected a theme directory with colors.toml and no symbolic links at $theme." >&2
+    exit 1
+  fi
+else
+  theme=$(dirname -- "$0")
+fi
+CDPATH= cd -- "$theme"
+
+# Check the whole set before creating any directories or copying files.
+for directory in "${directories[@]}"; do
+  if [[ -L $directory || ( -e $directory && ! -d $directory ) ]]; then
+    echo "Expected a directory at $directory. Move the link or file aside first." >&2
+    exit 1
+  fi
+done
+
 for pair in "${wallpapers[@]}"; do
   read -r source name <<< "$pair"
   if [[ ! -f $stock/$source || ! -r $stock/$source ]]; then
-    echo "Missing $stock/$source. Check the omarchy-themes-backgrounds package." >&2
+    package=omarchy-themes-backgrounds
+    if [[ $name == intros/* ]]; then
+      package=omarchy-themes-intros
+    fi
+    echo "Missing $stock/$source. Check the $package package." >&2
     exit 1
   fi
-  if [[ -L backgrounds/$name ]] || { [[ -e backgrounds/$name ]] && ! cmp -s "$stock/$source" "backgrounds/$name"; }; then
+  if [[ -e backgrounds/$name || -L backgrounds/$name ]]; then
+    if [[ ! -L backgrounds/$name && -f backgrounds/$name ]] && cmp -s "$stock/$source" "backgrounds/$name"; then
+      continue
+    fi
     echo "Move backgrounds/$name aside before running this again." >&2
     exit 1
   fi
 done
 
-mkdir -p backgrounds
+mkdir -p "${directories[@]}"
 for pair in "${wallpapers[@]}"; do
   read -r source name <<< "$pair"
   cp --update=none --no-target-directory "$stock/$source" "backgrounds/$name"
 done
-echo "All six stock wallpapers are ready in $PWD/backgrounds."
+echo "Three stock wallpapers are ready in $PWD/backgrounds."
+if [[ ${#directories[@]} == 2 ]]; then
+  echo "Two matching intros are ready in $PWD/backgrounds/intros."
+fi

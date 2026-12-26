@@ -34,6 +34,7 @@ mode = "dark"
 accent = "#ffab73"
 selection = "#334c40"
 selection_background = "#486356"
+selection_foreground = "#fff1d8"
 muted = "#8ea399"
 ```
 
@@ -41,12 +42,28 @@ muted = "#8ea399"
 you’ll still need to choose a light background and dark text yourself.
 `muted` lets details like the flight number recede while keeping them legible.
 
-When you apply Dawn, Omarchy fills in a **template** for each supported
-app. Each template says where to put those colors. The launcher uses
-`accent` for the highlighted item’s text. VS Code uses it to fill a primary
-button. That’s how one line in the file can change both. The two greens
-let us [keep a selection legible](#can-you-still-read-the-selection)
-whether the letters are apricot or ivory.
+When you apply Dawn, Omarchy fills in [app templates](https://github.com/omacom/omarchy/tree/v4.6.3/default/themed)
+with these colors. The launcher uses `accent` for the highlighted item.
+Dawn ships a [separate VS Code theme](vscode-theme.json) built from the
+same palette, with a little extra care for [button labels](#can-you-still-read-the-selection).
+
+## How three themes shaped Dawn
+
+Find *Accent* and *Green* in the Starship row. Both are orange.
+By default, Git asks the terminal for green when it prints an added
+line. That’s how a new line in Starship comes out orange.
+
+![Four palettes compared across accent, selection, red, yellow, green, cyan, blue and magenta. Starship uses orange for accent and green. Dawn pairs apricot with sage.](assets/guide/palettes.svg)
+
+- [Starship](https://github.com/omacom/omarchy/blob/v4.6.3/themes/starship/colors.toml)
+  gave us the flame. Dawn softens the orange from `#FF9F0A` to `#FFAB73`
+  and keeps it for the accent.
+- [Everforest](https://github.com/omacom/omarchy/blob/v4.6.3/themes/everforest/colors.toml)
+  gave added lines their own color. We lightened its sage from
+  `#A7C080` to `#A7C489`.
+- [Kanagawa](https://github.com/omacom/omarchy/blob/v4.6.3/themes/kanagawa/colors.toml)
+  gave us ink and paper. We shifted the background toward the blue-green
+  shadows in the smoke and brightened the ivory from `#DCD7BA` to `#E2DAC1`.
 
 ### How to read a color
 
@@ -69,8 +86,6 @@ channels, stays at 100%.
 
 You can use either case in the file. `#ffab73` and `#FFAB73` give you
 exactly the same color.
-
-[Compare Starship, Everforest and Kanagawa with Dawn →](README.md#how-three-themes-shaped-dawn)
 
 ## The palette
 
@@ -110,7 +125,7 @@ change the emphasis without adding another color.
 | `dark_foreground` | `#A3B5A9` | Text on a disabled control in VS Code |
 | `light_foreground` | `#C3CBB9` | A label over a graph in the btop system monitor |
 | `foreground` | `#E2DAC1` | Ordinary terminal text |
-| `bright_foreground` | `#FFF1D8` | The cursor and selected text in Ghostty |
+| `bright_foreground` | `#FFF1D8` | The cursor in Ghostty |
 
 ### Can you still read the selection?
 
@@ -118,7 +133,7 @@ change the emphasis without adding another color.
 A ratio of 1:1 means they’re equally bright. Ivory on ink measures
 **10.8:1**. Put the green of `selection_background` behind those same
 words and the ratio drops to **4.7:1**. Ghostty brightens the letters
-on that green, bringing the ratio up to **5.9:1**.
+to `selection_foreground` on that green, bringing the ratio up to **5.9:1**.
 
 ![The same line in ivory on ink at 10.8:1, ivory on green at 4.7:1, bright ivory on green at 5.9:1 and apricot on deep pine at 5.0:1.](assets/guide/contrast.svg)
 
@@ -127,6 +142,12 @@ the apricot `accent` for its letters. On Ghostty’s green those letters
 would have only **3.5:1** contrast. The deeper pine of `selection`
 brings them up to **5.0:1**. When you change an accent, check what
 sits behind it in the apps you use.
+
+In VS Code, the same gray-green that makes a readable comment can make
+a poor background for a button. On that fill, the ivory label measures
+only **1.92∶1**. Dawn keeps the comments gray-green and gives secondary
+buttons the two greens above. Their labels measure **6.69∶1** at rest
+and **4.71∶1** on hover.
 
 ### The sixteen terminal colors
 
@@ -142,13 +163,15 @@ two versions of a line. The minus marks a deletion and the plus marks
 an addition, even if you can’t tell the colors apart.
 
 ```bash
-printf '\033[31m- waiting for light\033[0m\n\033[32m+ first light\033[0m\n'
+printf '\033[31m- The pad is still.\033[0m\n\033[32m+ First light hits the tower.\033[0m\n'
 ```
 
 The `\033[` starts a formatting instruction and `m` ends it. Here `31`
 asks for red text, `32` asks for green and `0` resets the style.
 Change `32` to `92` and run it again to try `bright_green`. You’ll see
-the colors of your **current** theme.
+the colors of your **current** theme. Compare them with [`./sample`](sample)
+from the Dawn checkout. It asks for exact RGB values from `colors.toml`,
+so you can preview Dawn in a true-color terminal before switching.
 
 Apps decide what each color means. In Helix, `red` and `green` mark
 changes, `yellow` flags warnings, `blue` picks out directories, `magenta`
@@ -187,43 +210,47 @@ word will change. The border will keep the colors of the launch.
 
 ![Two illustrations of the same menu. Editor changes from apricot to sea green while the rose and apricot border stays the same.](assets/guide/first-edit.svg)
 
-**1. Make a practice copy.** If Dawn isn’t installed yet, open **Preview
-Dawn before switching** under [Installation](README.md#installation) and
-run that command to keep your current theme active. Keep this terminal open
-so it remembers the folder names. Continue only after the copy succeeds.
-If the folder already exists, change `dawn-study` to a new name and repeat
-this step.
+**1. Make a practice copy.** Start in the checkout from
+[Installation](README.md#installation). You can skip the installer for
+this exercise. Use a fresh directory and keep this terminal open for
+the rest of the steps.
 
 ```bash
-dawn="$HOME/.config/omarchy/themes/starship-dawn"
 name=dawn-study
 study="$HOME/.config/omarchy/themes/$name"
-mkdir "$study" && cp -r "$dawn/colors.toml" "$dawn/backgrounds" "$study/"
+mkdir -p "$HOME/.config/omarchy/themes" &&
+  mkdir "$study" &&
+  cp -r colors.toml backgrounds "$study/"
 ```
 
-The copy needs just the palette and the wallpapers. Everything in
-[`assets/`](assets/) is here to help you learn.
+If the directory already exists, give `name` a new value and repeat the
+step. Continue only when the copy succeeds. With just a palette and
+wallpapers, the practice theme uses Omarchy’s templates for every app.
 
 **2. Preview the original and open your copy.** The first command prints
 the path to a PNG you can open without changing your desktop.
 
 ```bash
-omarchy agent look theme "$study"
+omarchy agent look theme "$study" --out "$study/before.png"
 omarchy launch editor "$study/colors.toml"
 ```
 
-**3. Change one line.** Replace the existing `accent` line with this one,
-save the file and run `omarchy agent look theme "$study"` again.
+**3. Change one line.** Replace the existing `accent` line with this one
+and save the file.
 
 ```toml
 accent = "#80c1b2"
 ```
 
-Compare the prompt and the swatch marked *accent* in the two previews.
-The preview sketches a plain accent border. On the desktop, Hyprland
-reads the separate gradient you saw above.
+```bash
+omarchy agent look theme "$study" --out "$study/after.png"
+```
 
-The [Omarchy preview](https://github.com/omacom/omarchy/blob/v4.6.1/bin/omarchy-agent-look-theme)
+Compare the active workspace number and the swatch marked *accent* in the
+two previews. The preview sketches a plain accent border. On the desktop,
+Hyprland reads the separate gradient you saw above.
+
+The [Omarchy preview](https://github.com/omacom/omarchy/blob/v4.6.3/bin/omarchy-agent-look-theme)
 checks for **7:1** on ordinary text, **4.5:1** for `foreground` on
 `selection`, and **3:1** for the accent against the main background.
 Sea green on ink measures **7.3:1**. On btop’s selected row it measures
@@ -249,14 +276,17 @@ Return to your previous theme from the same terminal.
 omarchy theme set "$previous"
 ```
 
-[Read the full palette →](colors.toml) · [Omarchy’s theming guide →](https://github.com/omacom/omarchy/blob/v4.6.1/docs/theming.md)
+If you keep the change in your own checkout, [rebuild the VS Code
+colors and picker](.artwork/README.md) so they follow it.
+
+[Read the full palette →](colors.toml) · [Omarchy’s theming guide →](https://github.com/omacom/omarchy/blob/v4.6.3/docs/theming.md)
 
 ## A page for your own theme
 
-Try **Tree Tops**, the fifth [wallpaper](README.md#wallpapers). Cover the
+Open [**First Light**](backgrounds/01-first-light.webp) and cover the
 sky with your hand. Which ridge would you choose for the space behind
 your text?
-Uncover the mist and look for a light shade you could read against it.
+Uncover the clouds and look for a light shade you could read against it.
 You’ve just chosen a background and a foreground.
 
 Now pick the detail you’d miss most if a window covered the picture.

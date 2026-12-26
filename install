@@ -1,48 +1,90 @@
 #!/usr/bin/env bash
-# Bash must read the entire block before starting an install from a pipe.
+# Keep the complete operation in one block for the original curl | bash shortcut.
 (
   set -euo pipefail
+  umask 077
   exec </dev/null
+  usage() { echo 'Usage: ./install [--preview | --stock | --intros | --archive]' >&2; exit 2; }
+  (( $# <= 1 )) || usage
+  mode=${1:-}
+  case "$mode" in
+    ''|--preview|--stock|--intros|--archive) ;;
+    *) usage ;;
+  esac
 
-  if [[ $# -gt 1 || ($# -eq 1 && $1 != --preview) ]]; then
-    echo "Usage: install [--preview]" >&2
-    exit 1
-  fi
-  if (( EUID == 0 )); then
-    echo "Run this from your Omarchy account without sudo." >&2
-    exit 1
-  fi
-  for tool in git omarchy; do
-    if ! command -v "$tool" >/dev/null; then
-      echo "Starship Dawn needs $tool on your PATH." >&2
-      exit 1
+  script=${BASH_SOURCE[0]:-}
+  # A checkout builds from the files you reviewed, even when offline.
+  # The published pipe command instead installs a Git-managed copy of main.
+  if [[ -n $script ]]; then
+    CDPATH= cd -P -- "$(dirname -- "$script")"
+    files=(colors.toml vscode-theme.json preview.png LICENSE NOTICE.md
+           backgrounds/{01-first-light,02-cloudbreak,03-first-orbit}.webp)
+    for file in "${files[@]}"; do
+      if [[ ! -f $file || ! -s $file || $(realpath -e -- "$file") != "$PWD/$file" ]]; then
+        echo "Missing, empty or linked file: $file" >&2
+        exit 1
+      fi
+    done
+
+    if [[ $mode == --stock || $mode == --intros ]]; then
+      [[ -x setup-wallpapers && -f setup-wallpapers && ! -L setup-wallpapers ]] ||
+        { echo 'Expected a local setup-wallpapers executable.' >&2; exit 1; }
     fi
-  done
+
+    case "$mode" in
+      --preview) printf '%s/preview.png\n' "$PWD"; exit ;;
+      --archive)
+        [[ ! -t 1 ]] || { echo 'Redirect the archive to a file.' >&2; exit 2; }
+        # Use the same explicit list as installation. Never include local media.
+        LC_ALL=C tar --format=ustar --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=0644 \
+          --transform='s,^,starship-dawn/,' -cf - -- "${files[@]}" | gzip -n
+        exit ;;
+    esac
+  else
+    [[ -z $mode || $mode == --preview ]] || usage
+    for tool in git omarchy; do
+      command -v "$tool" >/dev/null || { echo "Starship Dawn needs $tool on your PATH." >&2; exit 1; }
+    done
+  fi
 
   themes="${HOME:?}/.config/omarchy/themes"
   dawn="$themes/starship-dawn"
+  if (( EUID == 0 )) || [[ $HOME != /* || $(realpath -m -- "$themes") != "$themes" ]]; then
+    echo 'Use your Omarchy account without sudo and an unlinked themes directory.' >&2
+    exit 1
+  fi
   if [[ -e $dawn || -L $dawn ]]; then
     echo "Leaving the existing $dawn untouched." >&2
     exit 1
   fi
 
-  # Keep failed downloads and incomplete wallpaper sets out of the final folder.
   mkdir -p -- "$themes"
-  stage=$(mktemp -d "$themes/.starship-dawn.XXXXXXXX")
+  stage=$(mktemp -d -- "${themes%/*}/.starship-dawn.XXXXXXXX")
   trap 'rm -rf -- "$stage"' EXIT
-  git clone --quiet --branch main https://github.com/starbayhq/starship-dawn.git "$stage"
-  "$stage/setup-wallpapers" >/dev/null
+  if [[ -n $script ]]; then
+    for file in "${files[@]}"; do
+      /usr/bin/install -Dm644 -- "$file" "$stage/$file"
+    done
+    case "$mode" in
+      --stock) ./setup-wallpapers "$stage" >/dev/null ;;
+      --intros) ./setup-wallpapers --intros "$stage" >/dev/null ;;
+    esac
+  else
+    git clone --quiet --branch main https://github.com/starbayhq/starship-dawn.git "$stage"
+    "$stage/setup-wallpapers" >/dev/null
+  fi
+
+  [[ $(realpath -e -- "$themes") == "$themes" ]] ||
+    { echo 'The theme directory changed during installation.' >&2; exit 1; }
   mv --no-target-directory --update=none-fail -- "$stage" "$dawn"
   trap - EXIT
-  echo "Installed Starship Dawn with all six wallpapers."
-
-  if [[ ${1:-} == --preview ]]; then
+  if [[ -n $script ]]; then
+    echo 'Starship Dawn is in the picker. Your current theme is unchanged.'
+    echo 'To switch, run omarchy theme set starship-dawn'
+  elif [[ $mode == --preview ]]; then
     omarchy agent look theme "$dawn"
   else
-    # Give Omarchy the terminal for interactive prompts when Bash read a pipe.
-    if (: </dev/tty) 2>/dev/null; then
-      exec </dev/tty
-    fi
+    if (: </dev/tty) 2>/dev/null; then exec </dev/tty; fi
     omarchy theme set starship-dawn
   fi
 )

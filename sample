@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Show a small true-color sample of Dawn, without installing or applying it."""
+import argparse
+from pathlib import Path
+import subprocess
+import tomllib
+from string import Template
+from xml.sax.saxutils import escape
+
+root = Path(__file__).resolve().parent
+colors = tomllib.loads((root / "colors.toml").read_text())
+# The focused border has its own colors, independent of the menu accent.
+rose, apricot, angle = colors["hyprland_active_border"].split()
+colors["rose"] = "#" + rose[5:11]
+colors["apricot"] = "#" + apricot[5:11]
+
+# Each terminal cell holds two square pixels. The picker uses the same drawing.
+sky = (
+    "     iiii     ",
+    "   iiiiiiii   ",
+    "  yyyyyyyyyy  ",
+    "  yyyyyyyyyy  ",
+    " aaaaaaaaaaaa ",
+    " aaaaaaaaaaaa ",
+    " rrrrrrrrrrrr ",
+    "ssrrrrrrrrrrss",
+    "ssssrrrrrrssss",
+    "cccccccccccccc",
+    "              ",
+    "    aaaaaa    ",
+    "              ",
+    "      aa      ",
+)
+inks = dict(zip(" iyarsc", ("background", "bright_foreground", "bright_yellow",
+                           "accent", "red", "selection_background", "cyan")))
+swatches = ("blue", "cyan", "green", "yellow", "accent", "red", "rose", "foreground")
+lines = [
+    [(17, "bright_foreground", "Starship Dawn")],
+    [],
+    [(17, "muted", "Ink"), (26, "foreground", colors["background"].upper())],
+    [(17, "muted", "Ivory"), (26, "foreground", colors["foreground"].upper())],
+    [(17, "muted", "Accent"), (26, "accent", colors["accent"].upper())],
+    [],
+    [(17 + i * 2, ink, "██") for i, ink in enumerate(swatches)],
+    [],
+    [(0, "blue", "launch.log"), (12, "muted", "05:42")],
+    [(0, "red", "- The pad is still.")],
+    [(0, "green", "+ First light hits the tower.")],
+]
+
+
+def ansi(ink, code=38):
+    rgb = ";".join(map(str, bytes.fromhex(colors[ink][1:])))
+    return f"\033[{code};2;{rgb}m"
+
+
+def show():
+    paper = ansi("background", 48)
+    for row, runs in enumerate(lines):
+        line, col = paper + "  ", 0
+        if row * 2 < len(sky):
+            for top, bottom in zip(sky[row * 2], sky[row * 2 + 1]):
+                line += ansi(inks[top]) + ansi(inks[bottom], 48) + "▀"
+                col += 1
+            line += paper
+        for x, ink, label in runs:
+            line += " " * (x - col) + ansi(ink) + label
+            col = x + len(label)
+        print(line + " " * (35 - col) + "\033[0m")
+
+
+def render():
+    # 20 × 40 px cells, with the sample starting below the shell command.
+    parts = []
+    for y, row in enumerate(sky):
+        for x, pixel in enumerate(row):
+            if pixel != " ":
+                parts.append(f'<rect x="{20*x}" y="{20*y}" width="20" height="20" fill="{colors[inks[pixel]]}"/>')
+    for y, runs in enumerate(lines):
+        for x, ink, label in runs:
+            if label == "██":
+                parts.append(f'<rect x="{20*x}" y="{40*y}" width="40" height="40" fill="{colors[ink]}"/>')
+            else:
+                parts.append(f'<text x="{20*x}" y="{40*y+31}" fill="{colors[ink]}">{escape(label)}</text>')
+    template = Template((root / ".artwork/desktop.svg.tpl").read_text())
+    overlay = template.substitute(colors, sample="".join(parts))
+    layer = subprocess.check_output(["rsvg-convert"], input=overlay.encode())
+    subprocess.run(["magick", "backgrounds/01-first-light.webp", "-resize", "1920x1080",
+                    "png:-", "-composite", "-strip", "PNG24:preview.png"], cwd=root, input=layer, check=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--render", action="store_true", help="rebuild preview.png for Omarchy’s theme picker")
+    if parser.parse_args().render:
+        render()
+    else:
+        show()
