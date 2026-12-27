@@ -2,10 +2,17 @@
 
 ## Commit messages
 
-Use `type: summary` for regular commits. Reserve `type(website): summary` for website changes only. Use a lowercase type, a colon and one space. Start the summary with a lowercase imperative verb. Keep it short and specific, preserve names like Starship Dawn and README, and omit the final period.
+Write every commit as `type(scope): summary`.
 
-Choose the type that best describes the main change. Use `feat` for features, `fix` for bug fixes, `docs` for documentation, `test` for tests, `perf` for performance, `refactor` for restructuring and `chore` for maintenance. If the reason needs explaining, leave a blank line and add a short body.
+- **Type:** `feat`, `fix`, `docs`, `test`, `perf`, `refactor` or `chore`, for the main purpose of the change.
+- **Scope:** the subject the change is about, in lowercase and usually one word. Common ones here are `wallpapers`, `intros`, `palette`, `editor`, `terminal`, `picker`, `install`, `guide` and `branding`. Reuse one before adding another. Don't use file names or issue numbers.
+- Leave the scope out only when the change covers the whole repo or no single subject fits.
+- **Summary:** start with a lowercase imperative verb, such as `add`, `record` or `remove`. Be specific and concise. Keep the case of names and acronyms, and don't end with a period.
+- When the reason isn't obvious, explain it in a body after a blank line.
 
-- `feat: animate the First Light sunrise`
-- `fix: improve contrast on the selected row in btop`
-- `test: verify the 8K wallpaper dimensions`
+Examples:
+
+- `feat(intros): animate First Light and Cloudbreak`
+- `fix(palette): make the selected row in btop easier to read`
+- `test(wallpapers): verify the 8K dimensions`
+- `docs(install): explain how to add the stock wallpapers`
