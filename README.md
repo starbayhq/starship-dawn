@@ -21,15 +21,19 @@ The sky in a launch photograph became the blue-green ink behind your text.
 The light in the clouds runs from rose to apricot along the edge of the
 window you’re typing in.
 
-[![Dawn’s picker illustration. A terminal displays a sunrise made of colored blocks and a two-line change in coral and sage. Across the lake, a rocket clears the mountains.](preview.png)](preview.png)
+[![Foot shows Dawn’s pixel sunrise beside Neovim, with btop below. On the right, a rocket lifts off over a mountain lake.](assets/desktop.png)](assets/desktop.png)
 
 <p align="center">
-  <sub>Theme picker illustration with <a href="backgrounds/01-first-light.webp">First Light</a> &nbsp; · &nbsp; <a href="https://github.com/starbayhq/deck/blob/main/docs/appearance.md">See Ghostty and Zed on Deck</a></sub>
+  <sub>Foot, Neovim and btop on Omarchy with <a href="backgrounds/01-first-light.webp">First Light</a> &nbsp; · &nbsp; <a href="https://github.com/starbayhq/deck/blob/main/docs/appearance.md">See Ghostty and Zed on Deck</a></sub>
 </p>
 
 ## Installation
 
-Deck already includes a [pinned edition of Dawn](https://github.com/starbayhq/deck/blob/main/docs/appearance.md).
+Dawn comes with three 8K wallpapers and two [optional intros](#wallpapers).
+[Starbay Deck](https://github.com/starbayhq/deck/blob/main/docs/appearance.md)
+includes a pinned copy of Dawn and automatically adds three more wallpapers
+from your Omarchy installation.
+
 To install Dawn on its own, run these commands on Omarchy. Use
 `./install --stock` on the last line if you want all six wallpapers.
 
@@ -39,7 +43,6 @@ git clone https://github.com/starbayhq/starship-dawn.git &&
   ./install
 ```
 
-This adds Dawn’s three 8K wallpapers and two [optional intros](#wallpapers).
 Your current theme stays active. The [installer](install) leaves an existing
 folder or link at `~/.config/omarchy/themes/starship-dawn` alone.
 
@@ -64,14 +67,18 @@ or `--undo --apply` to turn it off.
 All three commands work offline. The two extra intros come from
 the Everforest and Kanagawa themes in Omarchy.
 
-To add the stock wallpapers to an existing installation, run the helper
-from your checkout. Include `--intros` before the path for the stock clips.
+If Dawn is already installed, run the [wallpaper helper](setup-wallpapers)
+from your checkout to add the three stock wallpapers. It uses the same
+packages as the installer. Add `--intros` before the path for the two
+extra clips.
 
 ```sh
 ./setup-wallpapers "$HOME/.config/omarchy/themes/starship-dawn"
 ```
 
 If Dawn is active, run `omarchy theme refresh` to pick up the new files.
+The helper copies the files into Dawn’s folder. If you remove Dawn,
+use `./install --stock` or `./install --intros` when you reinstall it.
 
 </details>
 
@@ -88,7 +95,7 @@ curl -fsSL https://github.com/starbayhq/starship-dawn/raw/main/install | bash
 
 Use `bash -s -- --preview` in place of `bash` to install that copy and
 see Omarchy’s preview without switching. From a local checkout,
-`./install --preview` simply prints the path to the picker illustration.
+`./install --preview` prints the path to the [picker illustration](preview.png).
 
 </details>
 

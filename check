@@ -79,9 +79,9 @@ refuse ./install
 mv "$theme" "$scratch/personal"
 ln -s "$scratch/personal" "$theme"
 refuse ./install
-mv "$scratch/personal" "$scratch/moved"
+mv "$scratch/personal" "$scratch/custom"
 refuse ./install
-[[ -L $theme && ! -e $theme && $(<"$scratch/moved/colors.toml") == personal ]]
+[[ -L $theme && ! -e $theme && $(<"$scratch/custom/colors.toml") == personal ]]
 unlink "$theme"
 cp ./install "$unpacked/"
 touch "$unpacked/backgrounds/extra.jpg" "$unpacked/backgrounds/intros/5-tree-tops.mp4"
@@ -101,6 +101,10 @@ refuse ./setup-wallpapers "$unpacked"
 [[ ! -e $unpacked/backgrounds/1-flight14-dawn.webp && $(<"$unpacked/backgrounds/6-kanagawa.jpg") == personal ]]
 ./install --stock >/dev/null
 for i in 0 1 2; do cmp "$stock/${sources[i]}" "$theme/backgrounds/${names[i]}"; done
+# Adding wallpapers to an existing installation must preserve its custom palette.
+./setup-wallpapers "$scratch/custom" >/dev/null
+diff -r "$theme/backgrounds" "$scratch/custom/backgrounds"
+[[ $(<"$scratch/custom/colors.toml") == personal ]]
 # Repeating the helper preserves six stills and just the two Dawn intros.
 ./setup-wallpapers "$theme" >/dev/null
 stills=("$theme"/backgrounds/*.{webp,jpg})
@@ -113,6 +117,9 @@ for clip in "${clips[@]}"; do
   [[ -r $stock/$clip ]] || { echo 'SKIP intros (missing local clips)'; exit 0; }
 done
 ./install --intros >/dev/null
+./setup-wallpapers --intros "$scratch/custom" >/dev/null
+diff -r "$theme/backgrounds" "$scratch/custom/backgrounds"
+[[ $(<"$scratch/custom/colors.toml") == personal ]]
 diff -r --exclude=intros "$scratch/stock" "$theme"
 all_clips=("$theme"/backgrounds/intros/*)
 [[ ${#all_clips[@]} == 4 ]]

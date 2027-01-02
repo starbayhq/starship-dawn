@@ -91,10 +91,15 @@ Omarchy 4.6.3. If a new Omarchy release changes the template, review the
 resulting diff. Omarchy uses the bundled file as long as it exists.
 
 [`./sample --render`](../sample) needs librsvg, ImageMagick with WebP
-support and JetBrainsMono Nerd Font. It sets the same terminal sample
-in the [desktop illustration](desktop.svg.tpl) over First Light. Check
+support and JetBrainsMono Nerd Font. It renders the [picker image](../preview.png)
+from the [terminal illustration](desktop.svg.tpl) and First Light. Check
 the colors in the [guide diagrams](../assets/guide/) and
 [palette](../assets/palette.svg) separately after an edit.
+
+The [README screenshot](../assets/desktop.png) is a separate capture of
+Omarchy 4.6.3 at 1920 × 1080. It shows `./sample` in Foot beside Neovim,
+with btop below. To refresh it, leave the rocket and its reflection in
+view and check the screen for personal details before saving.
 
 ## Check and package
 
